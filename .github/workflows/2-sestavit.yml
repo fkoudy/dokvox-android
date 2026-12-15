@@ -1,3 +1,4 @@
+# Sestaví aplikaci: dokvox.aab (pro Google Play) a dokvox-test.apk (pro vyzkoušení v telefonu).
 name: 2 – Sestavit aplikaci
 on: workflow_dispatch
 jobs:
@@ -5,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rozbalit nahraný ZIP
+      - name: Rozbalit nahraný ZIP (pokud je v repozitáři)
         run: |
           Z=$(ls -1 *.zip 2>/dev/null | head -1 || true)
           if [ -n "$Z" ]; then
@@ -44,6 +45,7 @@ jobs:
           cp android/app/build/outputs/bundle/release/app-release.aab vystup/dokvox.aab
           jarsigner -keystore klic/dokvox-upload.jks -storepass "$P" -keypass "$P" -sigalg SHA256withRSA -digestalg SHA-256 vystup/dokvox.aab upload
           cp android/app/build/outputs/apk/debug/app-debug.apk vystup/dokvox-test.apk
+          cp android/app/build/outputs/mapping/release/mapping.txt vystup/mapping.txt 2>/dev/null || echo "mapping.txt nevznikl"
           ls -la vystup
       - uses: actions/upload-artifact@v4
         with:
@@ -53,3 +55,8 @@ jobs:
         with:
           name: dokvox-test-do-telefonu
           path: vystup/dokvox-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dokvox-mapping-pro-google-play
+          path: vystup/mapping.txt
+          if-no-files-found: ignore
